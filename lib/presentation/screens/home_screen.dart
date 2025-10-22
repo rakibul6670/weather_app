@@ -1,0 +1,149 @@
+import 'package:flutter/material.dart';
+import 'package:logger/logger.dart';
+import 'package:provider/provider.dart';
+import 'package:weather_app/business/provider/location_provider.dart';
+import 'package:weather_app/business/provider/weather_provider.dart';
+import 'package:weather_app/presentation/views/hourly_weather_section.dart';
+import 'package:weather_app/presentation/widgets/weather_info_row.dart';
+import 'package:intl/intl.dart';
+import '../views/drawer_and_theme_toggle_section.dart';
+
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  @override
+  void initState() {
+    super.initState();
+    //context.read<WeatherProvider>().getWeatherData();
+    Future.microtask(() => context.read<WeatherProvider>().getWeatherData());
+
+    WidgetsBinding.instance.addPostFrameCallback((_){
+      context.read<LocationProvider>().getLocation();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final Size screenSize = MediaQuery.of(context).size;
+    return Scaffold(
+      body: SafeArea(
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: 20),
+
+            child: Consumer<WeatherProvider>(
+              builder: (context, provider, child) {
+                Logger logger = Logger();
+                if (provider.isLoading) {
+                  return SizedBox(
+                    height: screenSize.height,
+                    child: Center(
+                      child: CircularProgressIndicator(color: Colors.blue),
+                    ),
+                  );
+                }
+                else if (provider.locationDataModel == null ||
+                    provider.currentDataModel == null) {
+                  return SizedBox(
+                    height: screenSize.height,
+                    child: Center(child: Text("No data")),
+                  );
+                }
+                final DateTime dateTime = DateTime.parse(
+                  provider.locationDataModel!.localtime,
+                );
+
+                String formatedDate = DateFormat("d,MMM").format(dateTime);
+
+                return Column(
+                  children: [
+                    SizedBox(height: 30),
+
+                    //------------------ Menu and Theme section ----------------------
+                    DrawerAndThemeToggleSection(),
+
+                    SizedBox(height: 30),
+
+                    //==================== Current Weather Section ======================
+                    //-------------- location -----------------
+                    Text(
+                      provider.locationDataModel!.name,
+                      // DateTimeFormat.onlyTime,
+                      style: TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    SizedBox(height: 15),
+                    //----------------- date ------------
+                    Text(
+                      "Today, $formatedDate",
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white70,
+                      ),
+                    ),
+
+                    SizedBox(height: 20),
+                    //----------------------- Weather image ------------------
+                    Image.network(
+                      provider.currentDataModel!.condition["icon"],
+                      height: screenSize.height * .25,
+                      // width: screenSize.width * .60,
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, _, _) {
+                        return Image.network(
+                          "https://www.climateandweather.net/wp-content/uploads/2022/08/hero-3.jpg",
+                        );
+                      },
+                    ),
+
+                    //--------------------- Current Temperature -------------
+                    SizedBox(height: 20),
+                    Text(
+                      "${provider.currentDataModel!.tempC} \u00B0 C",
+                      style: TextStyle(
+                        fontSize: 34,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    SizedBox(height: 15),
+
+                    //-------------------------- weather type ------------
+                    Text(
+                      provider.currentDataModel!.condition["text"],
+                      style: TextStyle(
+                        fontSize: 34,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    SizedBox(height: 20),
+                    //----------------- Temp Wind Humidity ------------
+                    WeatherInfoRow(
+                      tempC: provider.currentDataModel!.tempC,
+                      windKPH: provider.currentDataModel!.windKph,
+                      humidity: provider.currentDataModel!.humidity,
+                    ),
+
+                    SizedBox(height: 30),
+                    //=================== Today Hourly Weather Section  ========================
+                    HourlyWeatherSection(provider: provider),
+                    SizedBox(height: 20),
+                  ],
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+
