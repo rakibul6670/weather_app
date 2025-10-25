@@ -14,6 +14,7 @@ class WeatherInfoRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceAround,
       children: [
@@ -24,20 +25,11 @@ class WeatherInfoRow extends StatelessWidget {
             //--------------------- title -----------------
             Text(
               "Temp",
-              style: TextStyle(
-                fontWeight: FontWeight.w400,
-                fontSize: 14,
-                color: Colors.white54,
-              ),
+              style: textTheme.titleSmall
             ),
             SizedBox(height: 5,),
             //------------- Temperature --
-            Text("$tempC \u00B0 C",style: TextStyle(
-              fontWeight: FontWeight.w400,
-              fontSize: 16,
-              color: Colors.white,
-
-            ),),
+            Text("$tempC \u00B0 C",style:textTheme.titleMedium,),
 
           ],
         ),
@@ -49,20 +41,11 @@ class WeatherInfoRow extends StatelessWidget {
             //--------------- title ------------
             Text(
               "Wind",
-              style: TextStyle(
-                fontWeight: FontWeight.w400,
-                fontSize: 14,
-                color: Colors.white54,
-              ),
+              style: textTheme.titleSmall,
             ),
             SizedBox(height: 5,),
             //------------- Wind km per hour-------
-            Text("$windKPH Km/h",style: TextStyle(
-              fontWeight: FontWeight.w400,
-              fontSize: 16,
-              color: Colors.white,
-
-            ),),
+            Text("$windKPH Km/h",style: textTheme.titleMedium),
           ],
         ),
 
@@ -72,19 +55,10 @@ class WeatherInfoRow extends StatelessWidget {
           children: [
             Text(
               "Humidity",
-              style: TextStyle(
-                fontWeight: FontWeight.w400,
-                fontSize: 14,
-                color: Colors.white54,
-              ),
+              style: textTheme.titleSmall,
             ),
             SizedBox(height: 5,),
-            Text("$humidity%",style: TextStyle(
-              fontWeight: FontWeight.w400,
-              fontSize: 16,
-              color: Colors.white,
-
-            ),),
+            Text("$humidity%",style: textTheme.titleMedium,),
           ],
         ),
       ],

@@ -23,15 +23,14 @@ class WeatherProvider extends ChangeNotifier {
   final Logger logger = Logger();
 
   //============== get weather data method =======================================
-  Future<void> getWeatherData() async {
+  Future<void> getWeatherData(Uri url) async {
     try {
       //------------- loading progress show -----------
       isLoading = true;
       notifyListeners();
 
       final response = await WeatherApiServices.getData(
-        Urls.forecastUri("Dhaka"
-            ""),
+        url
       );
 
       //----------------- response check ---------

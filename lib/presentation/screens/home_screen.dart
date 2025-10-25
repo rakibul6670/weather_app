@@ -1,8 +1,11 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:logger/logger.dart';
 import 'package:provider/provider.dart';
 import 'package:weather_app/business/provider/location_provider.dart';
 import 'package:weather_app/business/provider/weather_provider.dart';
+import 'package:weather_app/core/constants/urls.dart';
 import 'package:weather_app/presentation/views/hourly_weather_section.dart';
 import 'package:weather_app/presentation/widgets/weather_info_row.dart';
 import 'package:intl/intl.dart';
@@ -19,17 +22,35 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
-    //context.read<WeatherProvider>().getWeatherData();
-    Future.microtask(() => context.read<WeatherProvider>().getWeatherData());
 
-    WidgetsBinding.instance.addPostFrameCallback((_){
-      context.read<LocationProvider>().getLocation();
+    Future.microtask(() async {
+
+      final locationProvider = context.read<LocationProvider>();
+      await locationProvider.getLocation();
+
+      if (locationProvider.latitude.isNotEmpty &&
+          locationProvider.longitude.isNotEmpty) {
+        final getWeather = context.read<WeatherProvider>().getWeatherData(
+          Urls.forecastUri(
+            "pabna",
+            //locationProvider.latitude
+            // locationProvider.longitude,
+          )
+        );
+        await getWeather;
+      } else {
+        Logger().w(
+          "Latitude or Longitude is empty. Could not fetch weather data.",
+        );
+      }
     });
   }
 
   @override
   Widget build(BuildContext context) {
     final Size screenSize = MediaQuery.of(context).size;
+    final textTheme = Theme.of(context).textTheme;
+
     return Scaffold(
       body: SafeArea(
         child: SingleChildScrollView(
@@ -38,7 +59,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
             child: Consumer<WeatherProvider>(
               builder: (context, provider, child) {
-                Logger logger = Logger();
+                // Logger logger = Logger();
                 if (provider.isLoading) {
                   return SizedBox(
                     height: screenSize.height,
@@ -46,8 +67,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       child: CircularProgressIndicator(color: Colors.blue),
                     ),
                   );
-                }
-                else if (provider.locationDataModel == null ||
+                } else if (provider.locationDataModel == null ||
                     provider.currentDataModel == null) {
                   return SizedBox(
                     height: screenSize.height,
@@ -62,39 +82,29 @@ class _HomeScreenState extends State<HomeScreen> {
 
                 return Column(
                   children: [
-                    SizedBox(height: 30),
+                    SizedBox(height: 20),
 
                     //------------------ Menu and Theme section ----------------------
                     DrawerAndThemeToggleSection(),
 
-                    SizedBox(height: 30),
+                    SizedBox(height: 20),
 
                     //==================== Current Weather Section ======================
                     //-------------- location -----------------
                     Text(
                       provider.locationDataModel!.name,
                       // DateTimeFormat.onlyTime,
-                      style: TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
-                      ),
+                      style: textTheme.headlineSmall,
                     ),
                     SizedBox(height: 15),
                     //----------------- date ------------
-                    Text(
-                      "Today, $formatedDate",
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white70,
-                      ),
-                    ),
+                    Text("Today, $formatedDate", style: textTheme.titleSmall),
 
                     SizedBox(height: 20),
                     //----------------------- Weather image ------------------
                     Image.network(
                       provider.currentDataModel!.condition["icon"],
-                      height: screenSize.height * .25,
+                      height: screenSize.height * .20,
                       // width: screenSize.width * .60,
                       fit: BoxFit.cover,
                       errorBuilder: (context, _, _) {
@@ -108,10 +118,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     SizedBox(height: 20),
                     Text(
                       "${provider.currentDataModel!.tempC} \u00B0 C",
-                      style: TextStyle(
-                        fontSize: 34,
-                        fontWeight: FontWeight.bold,
-                      ),
+                      style: textTheme.displaySmall,
                     ),
                     SizedBox(height: 15),
 
@@ -145,5 +152,3 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 }
-
-

@@ -9,6 +9,8 @@ class HourlyWeatherSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
     return Column(
       children: [
         //---------- Section title -----------
@@ -18,7 +20,7 @@ class HourlyWeatherSection extends StatelessWidget {
             //------------- tody ------
             Text(
               "Today",
-              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+              style: textTheme.headlineSmall,
             ),
 
             GestureDetector(
@@ -26,17 +28,13 @@ class HourlyWeatherSection extends StatelessWidget {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (context) => ViewDetailsScreen(provider: provider),
+                    builder: (context) => ViewDetailsScreen(),
                   ),
                 );
               },
               child: Text(
                 "View Full Report",
-                style: TextStyle(
-                  fontSize: 12,
-                  color: Colors.blue,
-                  fontWeight: FontWeight.w400,
-                ),
+                style: textTheme.bodySmall,
               ),
             ),
           ],
@@ -69,17 +67,13 @@ class HourlyWeatherSection extends StatelessWidget {
                   //--------------- temperature C -------------
                   Text(
                     "${hour["temp_c"]} \u00B0 C",
-                    style: TextStyle(
-                      fontWeight: FontWeight.w400,
-                      fontSize: 16,
-                      color: Colors.white,
-                    ),
+                    style:textTheme.titleMedium,
                   ),
                 ],
               );
             },
             separatorBuilder: (context, index) {
-              return SizedBox(width: 10);
+              return SizedBox(width: 15);
             },
           ),
         ),
